@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import {
   NodeContainerProvider,
-  PythonContainerProvider,
   useNodeContainer,
-  usePythonContainer,
 } from '@examples-ai/code-container';
 import CodeEditor from './components/CodeEditor';
 import Console, { type LogEntry } from './components/Console';
@@ -16,11 +14,6 @@ function CodeEditorApp() {
     isLoading: nodeLoading,
     error: nodeError,
   } = useNodeContainer();
-  const {
-    pyodide,
-    isLoading: pythonLoading,
-    error: pythonError,
-  } = usePythonContainer();
 
   const stripAnsi = (str: string) => {
     // Remove ANSI escape codes
@@ -40,40 +33,23 @@ function CodeEditorApp() {
     setLogIdCounter((prev) => prev + 1);
   };
 
-  const handleRunCode = async (
-    code: string,
-    language: 'javascript' | 'python'
-  ) => {
-    addLog(`Running ${language} code...`, 'info');
+  const handleRunCode = async (code: string) => {
+    addLog('Running JavaScript code...', 'info');
 
     try {
-      if (language === 'javascript') {
-        if (!webContainer || nodeLoading || nodeError) {
-          addLog('Node container is not ready. Please wait...', 'error');
-          return;
-        }
-
-        const result = await webContainer.run(code);
-        if (result) {
-          result.split('\n').forEach((line) => {
-            if (line.trim()) addLog(line, 'log');
-          });
-        }
-      } else if (language === 'python') {
-        if (!pyodide || pythonLoading || pythonError) {
-          addLog('Python container is not ready. Please wait...', 'error');
-          return;
-        }
-
-        const result = await pyodide.run(code);
-        if (result) {
-          result.split('\n').forEach((line) => {
-            if (line.trim()) addLog(line, 'log');
-          });
-        }
+      if (!webContainer || nodeLoading || nodeError) {
+        addLog('Node container is not ready. Please wait...', 'error');
+        return;
       }
 
-      addLog(`Execution completed`, 'info');
+      const result = await webContainer.run(code);
+      if (result) {
+        result.split('\n').forEach((line) => {
+          if (line.trim()) addLog(line, 'log');
+        });
+      }
+
+      addLog('Execution completed', 'info');
     } catch (error) {
       addLog(`Execution failed: ${error}`, 'error');
     }
@@ -106,9 +82,7 @@ function CodeEditorApp() {
 function App() {
   return (
     <NodeContainerProvider>
-      <PythonContainerProvider>
-        <CodeEditorApp />
-      </PythonContainerProvider>
+      <CodeEditorApp />
     </NodeContainerProvider>
   );
 }

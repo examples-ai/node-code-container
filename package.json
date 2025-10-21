@@ -1,7 +1,7 @@
 {
   "name": "@examples-ai/code-container",
   "version": "1.0.0",
-  "description": "A browser-based code execution environment with TypeScript, Python, Node.js support and React bindings",
+  "description": "A browser-based code execution environment with TypeScript, Node.js support and React bindings",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -21,8 +21,7 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "vitest",
     "test:browser": "vitest run --config vitest.browser.config.ts",
     "test:browser:watch": "vitest --config vitest.browser.config.ts",
     "lint": "biome check src",
@@ -35,8 +34,6 @@
     "code-container",
     "container",
     "webcontainer",
-    "pyodide",
-    "python",
     "javascript",
     "typescript",
     "browser",
