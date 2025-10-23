@@ -1,19 +1,20 @@
 import { describe, it, expect } from 'vitest'
-import { bootWebContainer } from '../src/index'
+import { NodeContainer } from '../src/index'
 
 
 describe('Container API Tests', () => {
-  it('should export new container API', () => {
-    expect(bootWebContainer).toBeDefined()
+  it('should export NodeContainer class', () => {
+    expect(NodeContainer).toBeDefined()
+    expect(NodeContainer.boot).toBeDefined()
   })
 
-  it('should handle bootWebContainer environment error', async () => {
-    await expect(bootWebContainer()).rejects.toThrow('window is not defined')
+  it('should handle NodeContainer.boot() environment error', async () => {
+    await expect(NodeContainer.boot()).rejects.toThrow('window is not defined')
   })
 
   it('should handle container initialization errors', async () => {
     // Test that containers reject properly when browser environment is not available
-    await expect(bootWebContainer()).rejects.toThrow()
+    await expect(NodeContainer.boot()).rejects.toThrow()
   })
 })
 

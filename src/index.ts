@@ -1,9 +1,5 @@
 // Node.js container
-export {
-  bootWebContainer,
-  NodeContainer,
-  resetNodeRuntime,
-} from './node-container.js';
+export { NodeContainer } from './node-container.js';
 // React exports
 export {
   NodeContainerProvider,

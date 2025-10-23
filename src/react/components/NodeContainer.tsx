@@ -1,11 +1,10 @@
 import type React from 'react';
 import { createContext, useContext } from 'react';
 import useSWR from 'swr';
-import type { NodeContainer as NodeContainerClass } from '../../node-container.js';
-import { bootWebContainer } from '../../node-container.js';
+import { NodeContainer } from '../../node-container.js';
 
 interface NodeContainerContextValue {
-  webContainer: NodeContainerClass | null;
+  webContainer: NodeContainer | null;
   isLoading: boolean;
   error: Error | null;
 }
@@ -35,7 +34,7 @@ export const NodeContainerProvider: React.FC<NodeContainerProviderProps> = ({
     data: webContainer,
     error,
     isLoading,
-  } = useSWR('node-runtime', bootWebContainer, {
+  } = useSWR('node-runtime', () => NodeContainer.boot(), {
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
     shouldRetryOnError: false,

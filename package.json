@@ -1,5 +1,5 @@
 {
-  "name": "@examples-ai/code-container",
+  "name": "@examples-ai/node-code-container",
   "version": "1.0.0",
   "description": "A browser-based code execution environment with TypeScript, Node.js support and React bindings",
   "type": "module",
@@ -20,18 +20,15 @@
   ],
   "scripts": {
     "build": "vite build",
-    "dev": "vite build --watch",
     "test": "vitest",
-    "test:browser": "vitest run --config vitest.browser.config.ts",
-    "test:browser:watch": "vitest --config vitest.browser.config.ts",
-    "lint": "biome check src",
-    "lint:fix": "biome check --write src",
+    "test:browser": "vitest --config vitest.browser.config.ts",
+    "lint": "biome check --write src",
     "format": "biome format --write src",
-    "format:check": "biome format src",
     "clean": "rm -rf dist"
   },
   "keywords": [
     "code-container",
+    "node-code-container",
     "container",
     "webcontainer",
     "javascript",

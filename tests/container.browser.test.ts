@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bootWebContainer } from '../src/index';
+import { NodeContainer } from '../src/index';
 
 // NodeContainer browser E2E tests using Vitest browser mode with Playwright
 describe('NodeContainer Browser Tests', () => {
@@ -14,7 +14,7 @@ describe('NodeContainer Browser Tests', () => {
     // This test verifies the container properly detects this requirement
 
     try {
-      const container = await bootWebContainer();
+      const container = await NodeContainer.boot();
 
       // If we get here, cross-origin isolation is properly set up
       expect(container).toBeDefined();
@@ -43,9 +43,9 @@ describe('NodeContainer Browser Tests', () => {
   });
 
   it('should have WebContainer-specific methods available', async () => {
-    // Test that bootWebContainer returns a proper container API
+    // Test that NodeContainer.boot() returns a proper container API
     try {
-      const container = await bootWebContainer();
+      const container = await NodeContainer.boot();
       expect(typeof container.run).toBe('function');
       expect(typeof container.writeFile).toBe('function');
       expect(typeof container.readFile).toBe('function');
@@ -60,7 +60,7 @@ describe('NodeContainer Browser Tests', () => {
 
   it('should execute TypeScript source files', async () => {
     try {
-      const container = await bootWebContainer();
+      const container = await NodeContainer.boot();
 
       // Real TypeScript test with interfaces and types that need compilation
       const tsCode = `
@@ -91,7 +91,7 @@ console.log("TypeScript compilation successful!");
 
   it('should support npm package installation and usage', async () => {
     try {
-      const container = await bootWebContainer();
+      const container = await NodeContainer.boot();
 
       // Install a popular npm package
       await container.installPackage('lodash');
@@ -127,7 +127,7 @@ console.log('Lodash test completed successfully');
 
   it('should handle file system operations with nested directories', async () => {
     try {
-      const container = await bootWebContainer();
+      const container = await NodeContainer.boot();
 
       // Create and run file system operations directly
       const structureCode = `
@@ -170,7 +170,7 @@ console.log('File system operations completed successfully');
 
   it('should support async/await and Promise-based code', async () => {
     try {
-      const container = await bootWebContainer();
+      const container = await NodeContainer.boot();
 
       const asyncCode = `
 async function fetchData() {
@@ -238,7 +238,7 @@ describe('WebContainer Integration Tests', () => {
   it('should handle WebContainer CDN loading', async () => {
     // Test that we can attempt to load WebContainer from CDN
     try {
-      await bootWebContainer();
+      await NodeContainer.boot();
       console.log('✅ WebContainer loaded successfully from CDN');
     } catch (error: any) {
       // Expected in most test environments

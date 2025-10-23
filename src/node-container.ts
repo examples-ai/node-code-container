@@ -1,42 +1,54 @@
 import { WebContainer } from '@webcontainer/api';
 
-// Runtime management - singleton pattern for bootstrap
-const runtime = globalThis as any;
-
-export async function bootWebContainer(): Promise<NodeContainer> {
-  if (runtime.__CODE_CONTAINER_NODE_RUNTIME) {
-    return new NodeContainer(runtime.__CODE_CONTAINER_NODE_RUNTIME);
-  }
-
-  if (runtime.__CODE_CONTAINER_NODE_RUNTIME_PROMISE) {
-    const webContainer = await runtime.__CODE_CONTAINER_NODE_RUNTIME_PROMISE;
-    return new NodeContainer(webContainer);
-  }
-
-  runtime.__CODE_CONTAINER_NODE_RUNTIME_PROMISE = WebContainer.boot();
-
-  try {
-    const webContainer = await runtime.__CODE_CONTAINER_NODE_RUNTIME_PROMISE;
-    runtime.__CODE_CONTAINER_NODE_RUNTIME = webContainer;
-    delete runtime.__CODE_CONTAINER_NODE_RUNTIME_PROMISE;
-    return new NodeContainer(webContainer);
-  } catch (error) {
-    delete runtime.__CODE_CONTAINER_NODE_RUNTIME_PROMISE;
-    throw error;
-  }
-}
-
-export function resetNodeRuntime(): void {
-  delete runtime.__CODE_CONTAINER_NODE_RUNTIME;
-  delete runtime.__CODE_CONTAINER_NODE_RUNTIME_PROMISE;
-}
-
 // NodeContainer class
 export class NodeContainer {
   private webContainer: WebContainer;
+  private static instance: NodeContainer | null = null;
+  private static booting: Promise<NodeContainer> | null = null;
 
-  constructor(webContainer: WebContainer) {
+  private constructor(webContainer: WebContainer) {
     this.webContainer = webContainer;
+  }
+
+  /**
+   * Boot the NodeContainer singleton instance
+   * Creates and initializes a WebContainer instance if one doesn't exist
+   * @returns Promise resolving to the NodeContainer singleton instance
+   */
+  static async boot(): Promise<NodeContainer> {
+    // Return existing instance if available
+    if (NodeContainer.instance) {
+      return NodeContainer.instance;
+    }
+
+    // Wait for existing boot promise
+    if (NodeContainer.booting) {
+      return NodeContainer.booting;
+    }
+
+    // Start new WebContainer boot
+    NodeContainer.booting = (async () => {
+      try {
+        const webContainer = await WebContainer.boot();
+        NodeContainer.instance = new NodeContainer(webContainer);
+        NodeContainer.booting = null;
+        return NodeContainer.instance;
+      } catch (error) {
+        NodeContainer.booting = null;
+        throw error;
+      }
+    })();
+
+    return NodeContainer.booting;
+  }
+
+  /**
+   * Teardown the singleton instance
+   * Use this to force recreation of WebContainer on next boot()
+   */
+  static teardown(): void {
+    NodeContainer.instance = null;
+    NodeContainer.booting = null;
   }
 
   async run(
@@ -137,6 +149,61 @@ export class NodeContainer {
     }
 
     await this.webContainer.fs.writeFile(path, content);
+  }
+
+  async readdir(
+    path: string,
+    options: {
+      packageJson?: Record<string, any>;
+      files?: Record<string, string>;
+    } = {}
+  ): Promise<string[]> {
+    // Set up environment if needed
+    if (options.packageJson || options.files) {
+      await this.setupNodeEnvironment(options);
+    }
+
+    return await this.webContainer.fs.readdir(path);
+  }
+
+  async mkdir(
+    path: string,
+    options: {
+      recursive?: boolean;
+      packageJson?: Record<string, any>;
+      files?: Record<string, string>;
+    } = {}
+  ): Promise<void> {
+    // Set up environment if needed
+    if (options.packageJson || options.files) {
+      await this.setupNodeEnvironment(options);
+    }
+
+    if (options.recursive) {
+      await this.webContainer.fs.mkdir(path, { recursive: true });
+    } else {
+      await this.webContainer.fs.mkdir(path);
+    }
+  }
+
+  async rm(
+    path: string,
+    options: {
+      recursive?: boolean;
+      force?: boolean;
+      packageJson?: Record<string, any>;
+      files?: Record<string, string>;
+    } = {}
+  ): Promise<void> {
+    // Set up environment if needed
+    if (options.packageJson || options.files) {
+      await this.setupNodeEnvironment(options);
+    }
+
+    await this.webContainer.fs.rm(path, {
+      recursive: options.recursive,
+      force: options.force,
+    });
   }
 
   // Private helper methods
